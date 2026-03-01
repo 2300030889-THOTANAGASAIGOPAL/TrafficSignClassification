@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your Prediction History</h2>
+
+<a href="/clear_history">Clear All History</a>
+
+<table border="1">
+<tr>
+    <th>Image</th>
+    <th>Prediction</th>
+    <th>Confidence</th>
+    <th>Date</th>
+    <th>Action</th>
+</tr>
+
+{% for r in records %}
+<tr>
+    <td><img src="{{ r.image_path }}" width="80"></td>
+    <td>{{ r.predicted_class }}</td>
+    <td>{{ r.confidence }}%</td>
+    <td>{{ r.timestamp }}</td>
+    <td><a href="/delete/{{ r.id }}">Delete</a></td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

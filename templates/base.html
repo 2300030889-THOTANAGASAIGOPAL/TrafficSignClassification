@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traffic Sign Classification</title>
+</head>
+<body>
+
+<!-- Theme Toggle -->
+<label class="switch">
+  <input type="checkbox" id="theme-toggle">
+  <span class="slider"></span>
+</label>
+
+<br><br>
+
+{% if session.get("user") %}
+    <a href="/">Home</a> |
+    <a href="/history">History</a> |
+    <a href="/logout">Logout</a>
+{% endif %}
+
+<hr>
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traffic Sign Classification</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            transition: 0.3s ease;
+        }
+
+        body {
+            background: #0f172a;
+            color: #f1f5f9;
+            padding: 30px;
+        }
+
+        body.light-mode {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: auto;
+            background: #1e293b;
+            border-radius: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+            overflow: hidden;
+        }
+
+        body.light-mode .dashboard {
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .left {
+            flex: 1;
+            min-width: 320px;
+            background: #111827;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        body.light-mode .left {
+            background: #f1f5f9;
+        }
+
+        .left img {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 20px;
+            border: 3px solid #334155;
+        }
+
+        .right {
+            flex: 1;
+            min-width: 350px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .title {
+            font-size: 18px;
+            opacity: 0.6;
+        }
+
+        .prediction {
+            margin-top: 20px;
+        }
+
+        .prediction h2 {
+            font-size: 30px;
+            margin-top: 8px;
+        }
+
+        .bar {
+            margin-top: 18px;
+            height: 10px;
+            width: 100%;
+            background: #334155;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        body.light-mode .bar {
+            background: #cbd5e1;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: {{ confidence }}%;
+            background: #22c55e;
+        }
+
+        .confidence-text {
+            margin-top: 8px;
+            font-size: 13px;
+            opacity: 0.6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: #334155;
+            color: white;
+        }
+
+        body.light-mode .secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        .settings {
+            margin-top: 40px;
+            border-top: 1px solid #334155;
+            padding-top: 20px;
+        }
+
+        body.light-mode .settings {
+            border-color: #cbd5e1;
+        }
+
+        select, input {
+            width: 100%;
+            margin-top: 6px;
+            margin-bottom: 16px;
+            padding: 8px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+        }
+
+        .apply-btn {
+            width: 100%;
+            background: #16a34a;
+            color: white;
+            font-weight: bold;
+        }
+
+        .apply-btn:hover {
+            background: #15803d;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            background-color: #ccc;
+            border-radius: 24px;
+            top: 0; left: 0; right: 0; bottom: 0;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+
+        input:checked + .slider {
+            background-color: #2563eb;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="theme-toggle">
+    <label class="switch">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider"></span>
+    </label>
+</div>
+
+<div class="dashboard">
+
+    <div class="left">
+        <img src="{{ image_path }}">
+    </div>
+
+    <div class="right">
+
+        <div class="user-bar">
+            <div>Welcome, {{ username }}</div>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+
+        <div class="title">Traffic Sign Classification</div>
+
+        <div class="prediction">
+            <div>Detected Sign</div>
+            <h2>{{ prediction }}</h2>
+
+            <div class="bar">
+                <div class="bar-fill"></div>
+            </div>
+
+            <div class="confidence-text">
+                Confidence: {{ confidence }}%
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="primary" onclick="speak()">🔊 Play Voice</button>
+            <button class="secondary" onclick="window.location.href='/'">
+                Predict New
+            </button>
+        </div>
+
+        <div class="settings">
+            <h3>Voice Settings</h3>
+
+            <label>Language</label>
+            <select id="languageSelect">
+                <option value="en-US">English</option>
+                <option value="hi-IN">Hindi</option>
+            </select>
+
+            <label>Speech Speed</label>
+            <input type="range" id="speechRate" min="0.7" max="1.4" step="0.1" value="1">
+
+            <label>Voice</label>
+            <select id="voiceSelect"></select>
+
+            <button class="apply-btn" onclick="speak()">
+                🔊 Apply Settings & Play Voice
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const toggle = document.getElementById("theme-toggle");
+
+if (localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light-mode");
+    toggle.checked = true;
+}
+
+toggle.addEventListener("change", function () {
+    if (this.checked) {
+        document.body.classList.add("light-mode");
+        localStorage.setItem("theme", "light");
+    } else {
+        document.body.classList.remove("light-mode");
+        localStorage.setItem("theme", "dark");
+    }
+});
+
+let signName = "{{ prediction }}";
+
+function loadVoices() {
+    const voices = speechSynthesis.getVoices();
+    const voiceSelect = document.getElementById("voiceSelect");
+    voiceSelect.innerHTML = "";
+
+    voices.forEach(voice => {
+        const option = document.createElement("option");
+        option.value = voice.name;
+        option.textContent = voice.name;
+        voiceSelect.appendChild(option);
+    });
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function generateInstruction(sign, lang) {
+    if(sign.includes("Speed limit")) {
+        const speed = sign.match(/\d+/)[0];
+        return lang === "hi-IN"
+            ? `अपनी गति ${speed} किलोमीटर प्रति घंटा से कम रखें।`
+            : `Maintain speed below ${speed} kilometers per hour.`;
+    }
+    return sign;
+}
+
+function speak() {
+    const lang = document.getElementById("languageSelect").value;
+    const rate = document.getElementById("speechRate").value;
+    const message = generateInstruction(signName, lang);
+
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = lang;
+    speech.rate = rate;
+
+    const voices = speechSynthesis.getVoices();
+    const selectedVoice = document.getElementById("voiceSelect").value;
+    speech.voice = voices.find(v => v.name === selectedVoice);
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+}
+
+window.onload = () => {
+    setTimeout(() => speak(), 700);
+};
+
+</script>
+
+</body>
+</html>
